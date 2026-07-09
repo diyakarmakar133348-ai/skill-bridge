@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⭐ SkillBridge – Freelance Marketplace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+  <!-- Firebase SDKs (only if config is provided) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    /* ===== CSS (same as before – full styles) ===== */
+    :root { --bg-primary: #0f0e17; --bg-secondary: #1a1932; --bg-card: rgba(255,255,255,0.06); --bg-card-hover: rgba(255,255,255,0.10); --text-primary: #fffffe; --text-secondary: #a7a9be; --text-muted: #6b6d85; --accent: #7f5af0; --accent-light: #a78bfa; --accent-glow: rgba(127,90,240,0.35); --success: #2cb67d; --danger: #e16162; --warning: #f9c74f; --border-subtle: rgba(255,255,255,0.07); --shadow-card: 0 8px 32px rgba(0,0,0,0.45); --radius-lg: 20px; --radius-md: 14px; --radius-sm: 10px; --transition: 0.25s cubic-bezier(0.4,0,0.2,1); --font: 'Inter', sans-serif; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--font); background:var(--bg-primary); color:var(--text-primary); min-height:100vh; line-height:1.6; background-image: radial-gradient(ellipse at 20% 50%, rgba(127,90,240,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(44,182,125,0.05) 0%, transparent 50%); }
+    a { text-decoration:none; color:inherit; }
+    button { cursor:pointer; font-family:var(--font); border:none; outline:none; }
+    input, textarea, select { font-family:var(--font); outline:none; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px 16px; font-size:14px; width:100%; transition:var(--transition); background:rgba(255,255,255,0.05); color:var(--text-primary); }
+    input::placeholder, textarea::placeholder { color:var(--text-muted); }
+    input:focus, textarea:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); background:rgba(255,255,255,0.07); }
+    select option { background:var(--bg-secondary); color:var(--text-primary); }
+    textarea { resize:vertical; min-height:80px; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:10px; }
+    ::-webkit-scrollbar-thumb:hover { background:var(--accent-light); }
+    .container { max-width:1240px; margin:0 auto; padding:0 24px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 24px; border-radius:var(--radius-sm); font-weight:600; font-size:14px; transition:var(--transition); background:rgba(255,255,255,0.06); color:var(--text-primary); border:1px solid transparent; }
+    .btn:hover { transform:translateY(-2px); }
+    .btn-primary { background:var(--accent); color:#fff; box-shadow:0 4px 20px var(--accent-glow); }
+    .btn-primary:hover { background:var(--accent-light); box-shadow:0 6px 30px var(--accent-glow); }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-success:hover { background:#2dd4a0; box-shadow:0 6px 24px rgba(44,182,125,0.35); }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-danger:hover { background:#ef7a7b; box-shadow:0 6px 24px rgba(225,97,98,0.35); }
+    .btn-warning { background:var(--warning); color:#1a1932; }
+    .btn-warning:hover { background:#fcd34d; }
+    .btn-outline { background:transparent; border:2px solid var(--accent); color:var(--accent); }
+    .btn-outline:hover { background:var(--accent); color:#fff; }
+    .btn-ghost { background:rgba(255,255,255,0.05); color:var(--text-secondary); }
+    .btn-ghost:hover { background:rgba(255,255,255,0.10); color:var(--text-primary); }
+    .btn-sm { padding:6px 14px; font-size:12px; }
+    .btn-block { width:100%; justify-content:center; }
+    .btn:disabled { opacity:0.4; pointer-events:none; }
+    .glass { background:var(--bg-card); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); }
+    .navbar { padding:16px 0; position:sticky; top:0; z-index:100; background:rgba(15,14,23,0.82); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--border-subtle); }
+    .navbar .container { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .logo { font-size:24px; font-weight:800; display:flex; align-items:center; gap:10px; color:var(--text-primary); }
+    .logo i { color:var(--accent); font-size:28px; filter:drop-shadow(0 0 12px var(--accent-glow)); }
+    .logo span { background:linear-gradient(135deg, var(--accent), var(--accent-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .nav-links a { font-weight:500; font-size:14px; color:var(--text-secondary); padding:8px 14px; border-radius:var(--radius-sm); transition:var(--transition); }
+    .nav-links a:hover, .nav-links a.active { color:var(--text-primary); background:rgba(255,255,255,0.07); }
+    .nav-links a.active { color:var(--accent); background:rgba(127,90,240,0.15); }
+    .nav-user { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .avatar-sm { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, var(--accent), var(--accent-light)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0; }
+    .nav-user .username { font-weight:600; font-size:14px; color:var(--text-primary); }
+    .nav-user .role-badge { font-size:11px; font-weight:600; text-transform:uppercase; padding:3px 14px; border-radius:20px; background:rgba(44,182,125,0.18); color:var(--success); }
+    .nav-user .role-badge.seller { background:rgba(127,90,240,0.18); color:var(--accent-light); }
+    .hero { padding:80px 0 60px; text-align:center; position:relative; overflow:hidden; }
+    .hero::after { content:''; position:absolute; top:-40%; right:-20%; width:600px; height:600px; background:radial-gradient(circle, rgba(127,90,240,0.12) 0%, transparent 70%); border-radius:50%; pointer-events:none; }
+    .hero .container { position:relative; z-index:1; }
+    .hero h1 { font-size:52px; font-weight:800; line-height:1.12; letter-spacing:-0.02em; }
+    .hero h1 .highlight { background:linear-gradient(135deg, var(--accent), var(--accent-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero p { font-size:18px; color:var(--text-secondary); max-width:560px; margin:16px auto 32px; }
+    .hero-actions { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+    .section { padding:48px 0 32px; }
+    .section-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+    .section-title { font-size:28px; font-weight:700; letter-spacing:-0.01em; }
+    .section-sub { color:var(--text-secondary); font-size:16px; margin-top:4px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .seller-card { background:var(--bg-card); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:24px 20px; text-align:center; transition:var(--transition); }
+    .seller-card:hover { transform:translateY(-6px); background:var(--bg-card-hover); box-shadow:var(--shadow-card); }
+    .seller-card .avatar-lg { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg, var(--accent), var(--accent-light)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; margin:0 auto 14px; }
+    .seller-card h4 { font-size:17px; font-weight:600; }
+    .seller-card .skill-tags { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+    .seller-card .skill-tags span { background:rgba(127,90,240,0.15); color:var(--accent-light); padding:2px 14px; border-radius:20px; font-size:11px; font-weight:500; }
+    .seller-card .rating { color:var(--warning); font-size:14px; margin:6px 0; }
+    .seller-card .price { font-weight:700; color:var(--accent-light); font-size:20px; }
+    .seller-card .btn { margin-top:12px; }
+    .order-card { background:var(--bg-card); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:18px 20px; margin-bottom:14px; transition:var(--transition); border-left:3px solid var(--accent); }
+    .order-card:hover { background:var(--bg-card-hover); }
+    .order-card .order-top { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; }
+    .order-card .order-title { font-weight:600; font-size:16px; }
+    .order-card .order-meta { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+    .order-card .order-status { padding:3px 16px; border-radius:20px; font-size:11px; font-weight:600; text-transform:uppercase; flex-shrink:0; }
+    .status-pending { background:rgba(249,199,79,0.18); color:var(--warning); }
+    .status-in-progress { background:rgba(127,90,240,0.18); color:var(--accent-light); }
+    .status-completed { background:rgba(44,182,125,0.18); color:var(--success); }
+    .status-cancelled { background:rgba(225,97,98,0.18); color:var(--danger); }
+    .order-card .order-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle); }
+    .order-card .order-footer .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .chat-container { display:flex; flex-direction:column; height:420px; border:1px solid var(--border-subtle); border-radius:var(--radius-md); overflow:hidden; background:rgba(0,0,0,0.25); }
+    .chat-messages { flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .chat-msg { max-width:78%; padding:10px 18px; border-radius:18px; font-size:14px; word-wrap:break-word; animation:fadeIn 0.2s ease; }
+    .chat-msg.sent { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+    .chat-msg.received { align-self:flex-start; background:rgba(255,255,255,0.08); color:var(--text-primary); border-bottom-left-radius:4px; }
+    .chat-msg .msg-time { font-size:10px; opacity:0.5; margin-top:4px; display:block; }
+    .chat-input { display:flex; gap:10px; padding:12px 16px; border-top:1px solid var(--border-subtle); background:rgba(0,0,0,0.2); }
+    .chat-input input { flex:1; border-radius:24px; padding:10px 18px; background:rgba(255,255,255,0.06); }
+    .chat-input input:focus { background:rgba(255,255,255,0.09); }
+    .chat-input button { border-radius:50%; width:44px; height:44px; background:var(--accent); color:#fff; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:var(--transition); }
+    .chat-input button:hover { background:var(--accent-light); transform:scale(1.04); }
+    .chat-convo { cursor:pointer; }
+    .chat-convo:hover { background:var(--bg-card-hover); }
+    .tabs { display:flex; gap:4px; background:rgba(255,255,255,0.04); padding:4px; border-radius:var(--radius-md); margin-bottom:24px; flex-wrap:wrap; }
+    .tabs button { padding:8px 20px; border-radius:var(--radius-sm); font-weight:600; font-size:13px; background:transparent; color:var(--text-secondary); transition:var(--transition); flex:1 0 auto; }
+    .tabs button.active { background:var(--accent); color:#fff; box-shadow:0 4px 16px var(--accent-glow); }
+    .tabs button:hover:not(.active) { color:var(--text-primary); background:rgba(255,255,255,0.05); }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:999; animation:fadeIn 0.25s ease; padding:20px; }
+    .modal { background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:32px; max-width:520px; width:100%; max-height:90vh; overflow-y:auto; animation:slideUp 0.3s ease; box-shadow:0 24px 64px rgba(0,0,0,0.6); }
+    .modal h2 { font-size:24px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+    .modal h2 i { color:var(--accent); }
+    .modal-close { float:right; background:none; font-size:26px; color:var(--text-muted); transition:var(--transition); line-height:1; }
+    .modal-close:hover { color:var(--text-primary); transform:rotate(90deg); }
+    .modal .form-group { margin-bottom:16px; }
+    .modal .form-group label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:var(--text-secondary); }
+    .modal .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .modal .auth-toggle-link { text-align:center; margin-top:14px; font-size:14px; color:var(--text-secondary); }
+    .modal .auth-toggle-link a { color:var(--accent); font-weight:600; cursor:pointer; }
+    .modal .auth-toggle-link a:hover { color:var(--accent-light); }
+    .alert { padding:12px 18px; border-radius:var(--radius-sm); font-size:14px; margin-bottom:16px; display:flex; align-items:center; gap:10px; animation:fadeIn 0.3s ease; }
+    .alert-success { background:rgba(44,182,125,0.15); color:var(--success); border-left:3px solid var(--success); }
+    .alert-danger { background:rgba(225,97,98,0.15); color:var(--danger); border-left:3px solid var(--danger); }
+    .alert-info { background:rgba(127,90,240,0.15); color:var(--accent-light); border-left:3px solid var(--accent); }
+    .empty-state { padding:48px 20px; text-align:center; color:var(--text-muted); }
+    .empty-state i { font-size:48px; margin-bottom:12px; opacity:0.4; }
+    .empty-state p { font-size:16px; }
+    .badge { display:inline-block; padding:2px 14px; border-radius:20px; font-size:11px; font-weight:600; background:rgba(127,90,240,0.15); color:var(--accent-light); }
+    .stat-card { background:var(--bg-card); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:20px 24px; }
+    .stat-card h3 { font-size:15px; font-weight:500; color:var(--text-secondary); display:flex; align-items:center; gap:8px; }
+    .stat-card .stat-number { font-size:36px; font-weight:800; margin-top:4px; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(30px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .hidden { display:none !important; }
+    .text-center { text-align:center; }
+    .text-muted { color:var(--text-muted); }
+    .mt-8 { margin-top:8px; }
+    .mt-16 { margin-top:16px; }
+    .mt-24 { margin-top:24px; }
+    .mb-16 { margin-bottom:16px; }
+    .flex { display:flex; }
+    .flex-between { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .flex-center { display:flex; align-items:center; justify-content:center; }
+    .gap-8 { gap:8px; }
+    .gap-12 { gap:12px; }
+    .w-full { width:100%; }
+    @media (max-width:992px) { .grid-3 { grid-template-columns:1fr 1fr; } .grid-4 { grid-template-columns:1fr 1fr; } .hero h1 { font-size:38px; } }
+    @media (max-width:768px) { .grid-2 { grid-template-columns:1fr; } .grid-3 { grid-template-columns:1fr; } .grid-4 { grid-template-columns:1fr; } .modal .form-row { grid-template-columns:1fr; } .hero h1 { font-size:30px; } .navbar .container { flex-direction:column; align-items:stretch; gap:8px; } .nav-links { justify-content:center; } .nav-user { justify-content:center; } .section-header { flex-direction:column; align-items:stretch; text-align:center; } .order-card .order-top { flex-direction:column; align-items:stretch; } .order-card .order-footer { flex-direction:column; align-items:stretch; } .order-card .order-footer .actions { justify-content:center; } .chat-container { height:320px; } }
+    @media (max-width:480px) { .hero h1 { font-size:24px; } .modal { padding:20px; } .tabs button { font-size:12px; padding:6px 14px; } }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="logo" id="logoLink">
+        <i class="fas fa-bolt"></i>
+        <span>SkillBridge</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#" class="active" data-page="home">Home</a>
+        <a href="#" data-page="sellers">Sellers</a>
+        <a href="#" data-page="dashboard">Dashboard</a>
+        <a href="#" data-page="orders">Orders</a>
+        <a href="#" data-page="chat">Chat</a>
+      </div>
+      <div class="nav-user" id="navUser">
+        <span class="username" id="navUsername">Guest</span>
+        <span class="role-badge" id="navRole">Guest</span>
+        <button class="btn btn-sm btn-primary" id="authBtn">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="heroSection">
+      <div class="container">
+        <h1>Find the perfect <span class="highlight">freelancer</span> for your next project</h1>
+        <p>Connect with top-rated professionals, manage orders, chat in real-time, and grow your business.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="heroLoginBtn"><i class="fas fa-rocket"></i> Get Started</button>
+          <button class="btn btn-outline" id="heroExploreBtn"><i class="fas fa-users"></i> Browse Sellers</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE CONTAINER ===== -->
+    <div class="container" id="pageContainer">
+
+      <!-- ===== HOME ===== -->
+      <section id="page-home" class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">🔥 Featured Freelancers</h2>
+            <p class="section-sub">Top-rated professionals ready to bring your ideas to life.</p>
+          </div>
+          <button class="btn btn-primary" id="createOrderBtnHome"><i class="fas fa-plus"></i> Post a Job</button>
+        </div>
+        <div class="grid-3" id="featuredSellers"></div>
+      </section>
+
+      <!-- ===== SELLERS ===== -->
+      <section id="page-sellers" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">👨‍💻 All Sellers</h2>
+            <p class="section-sub">Browse our curated list of talented freelancers.</p>
+          </div>
+        </div>
+        <div class="grid-3" id="sellersGrid"></div>
+      </section>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="page-dashboard" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">📊 Dashboard</h2>
+            <p class="section-sub">Overview of your activity and performance.</p>
+          </div>
+        </div>
+        <div class="grid-2" id="dashboardStats">
+          <div class="stat-card">
+            <h3><i class="fas fa-shopping-bag"></i> Total Orders</h3>
+            <div class="stat-number" id="statOrders">0</div>
+          </div>
+          <div class="stat-card">
+            <h3><i class="fas fa-star"></i> Average Rating</h3>
+            <div class="stat-number" id="statRating">0.0</div>
+          </div>
+        </div>
+        <h3 class="mt-24" style="font-weight:600;">📦 Recent Orders</h3>
+        <div id="dashboardOrders" class="mt-16"></div>
+      </section>
+
+      <!-- ===== ORDERS ===== -->
+      <section id="page-orders" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">📋 Orders</h2>
+            <p class="section-sub">Track and manage all your orders.</p>
+          </div>
+          <button class="btn btn-primary" id="createOrderBtn"><i class="fas fa-plus"></i> New Order</button>
+        </div>
+        <div class="tabs" id="orderTabs">
+          <button class="active" data-status="all">All</button>
+          <button data-status="pending">Pending</button>
+          <button data-status="in-progress">In Progress</button>
+          <button data-status="completed">Completed</button>
+          <button data-status="cancelled">Cancelled</button>
+        </div>
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- ===== CHAT ===== -->
+      <section id="page-chat" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">💬 Live Chat</h2>
+            <p class="section-sub">Real-time messaging with sellers and buyers.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h4 style="font-weight:600;margin-bottom:12px;">Conversations</h4>
+            <div id="chatConversations" style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div>
+            <h4 id="chatPartnerName" style="font-weight:600;">Select a conversation</h4>
+            <div class="chat-container mt-16">
+              <div class="chat-messages" id="chatMessages">
+                <div class="empty-state"><i class="fas fa-comment-dots"></i><p>No messages yet</p></div>
+              </div>
+              <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Type a message..." disabled />
+                <button id="chatSendBtn" disabled><i class="fas fa-paper-plane"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /container -->
+  </div><!-- /app -->
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="modalContent">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== JAVASCRIPT – FIREBASE + INDEXEDDB FALLBACK ===== -->
+  <script>
+    // ================================================================
+    // 0. FIREBASE CONFIG – REPLACE WITH YOUR OWN (or leave as is for local fallback)
+    // ================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // ================================================================
+    // 1. DETECT IF FIREBASE CONFIG IS VALID
+    // ================================================================
+    let useFirebase = false;
+    try {
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        useFirebase = true;
+        console.log('🔥 Firebase initialized successfully.');
+      } else {
+        console.warn('⚠️ Firebase config not provided. Using IndexedDB fallback.');
+      }
+    } catch (e) {
+      console.warn('⚠️ Firebase initialization failed. Using IndexedDB fallback.', e);
+    }
+
+    // ================================================================
+    // 2. DATABASE ABSTRACTION LAYER (Firebase or IndexedDB)
+    // ================================================================
+    class DB {
+      constructor() {
+        this.dbName = 'SkillBridgeDB';
+        this.version = 3;
+        this.db = null;
+        this.useFirebase = useFirebase;
+        if (this.useFirebase) {
+          this.dbRef = firebase.database().ref();
+        }
+      }
+
+      // ---- INIT ----
+      async init() {
+        if (this.useFirebase) {
+          // Firebase is already initialized
+          return;
+        }
+        // IndexedDB
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, this.version);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('sellers')) db.createObjectStore('sellers', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('orders')) {
+              const os = db.createObjectStore('orders', { keyPath: 'id' });
+              os.createIndex('buyerId', 'buyerId', { unique: false });
+              os.createIndex('sellerId', 'sellerId', { unique: false });
+              os.createIndex('status', 'status', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('ratings')) {
+              const os = db.createObjectStore('ratings', { keyPath: 'id' });
+              os.createIndex('orderId', 'orderId', { unique: false });
+              os.createIndex('sellerId', 'sellerId', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('messages')) {
+              const os = db.createObjectStore('messages', { keyPath: 'id' });
+              os.createIndex('orderId', 'orderId', { unique: false });
+              os.createIndex('senderId', 'senderId', { unique: false });
+              os.createIndex('receiverId', 'receiverId', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('payments')) {
+              db.createObjectStore('payments', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      // ---- GENERIC CRUD ----
+      async getAll(store) {
+        if (this.useFirebase) {
+          const snap = await this.dbRef.child(store).get();
+          const data = snap.val();
+          if (!data) return [];
+          return Object.keys(data).map(k => ({ id: k, ...data[k] }));
+        }
+        // IndexedDB
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).getAll();
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async get(store, id) {
+        if (this.useFirebase) {
+          const snap = await this.dbRef.child(store).child(id).get();
+          return snap.val();
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).get(id);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async put(store, data) {
+        if (this.useFirebase) {
+          const ref = this.dbRef.child(store).child(data.id || '');
+          await ref.set(data);
+          return data.id;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(store, 'readwrite');
+          const req = tx.objectStore(store).put(data);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async delete(store, id) {
+        if (this.useFirebase) {
+          await this.dbRef.child(store).child(id).remove();
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(store, 'readwrite');
+          const req = tx.objectStore(store).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async getByIndex(store, index, value) {
+        if (this.useFirebase) {
+          const all = await this.getAll(store);
+          return all.filter(item => item[index] === value);
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).index(index).getAll(value);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      // ---- PUSH (generate ID) ----
+      async push(store, data) {
+        if (this.useFirebase) {
+          const newRef = this.dbRef.child(store).push();
+          await newRef.set(data);
+          return { id: newRef.key, ...data };
+        }
+        const id = Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+        const item = { id, ...data };
+        await this.put(store, item);
+        return item;
+      }
+
+      // ---- LISTEN (for real-time updates) ----
+      listen(store, callback) {
+        if (this.useFirebase) {
+          this.dbRef.child(store).on('value', (snap) => {
+            const data = snap.val();
+            if (!data) { callback([]); return; }
+            const arr = Object.keys(data).map(k => ({ id: k, ...data[k] }));
+            callback(arr);
+          });
+        } else {
+          // Polling fallback for IndexedDB – not real-time, but works
+          // We'll just call callback when data changes via our own event
+          // We'll use a setInterval for demo – but we'll rely on manual refresh after mutations.
+          // We'll implement a simple broadcast channel for multi-tab sync.
+          const channel = new BroadcastChannel('skillbridge_channel');
+          channel.onmessage = (e) => {
+            if (e.data && e.data.store === store) {
+              this.getAll(store).then(callback);
+            }
+          };
+          // Initial load
+          this.getAll(store).then(callback);
+          // Also listen for storage events
+          window.addEventListener('storage', (e) => {
+            if (e.key === 'skillbridge_data_changed') {
+              this.getAll(store).then(callback);
+            }
+          });
+        }
+      }
+
+      // Notify other tabs that data changed (for IndexedDB)
+      notifyChange(store) {
+        if (!this.useFirebase) {
+          const channel = new BroadcastChannel('skillbridge_channel');
+          channel.postMessage({ store });
+          localStorage.setItem('skillbridge_data_changed', Date.now().toString());
+        }
+      }
+    }
+
+    // ================================================================
+    // 3. APP STATE & DB INSTANCE
+    // ================================================================
+    const state = {
+      db: null,
+      currentUser: null,
+      currentPage: 'home',
+      chatPartnerId: null,
+      chatOrderId: null,
+      users: [],
+      sellers: [],
+      orders: [],
+      ratings: [],
+      messages: [],
+      payments: [],
+    };
+
+    // ================================================================
+    // 4. HELPERS
+    // ================================================================
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+    }
+
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString('en-US', { hour: 'short', minute: '2-digit' });
+    }
+
+    function getInitials(name) {
+      if (!name) return '?';
+      return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function showAlert(message, type = 'info') {
+      const container = document.getElementById('pageContainer');
+      const el = document.createElement('div');
+      el.className = `alert alert-${type}`;
+      const icon = type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle';
+      el.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+      el.style.marginBottom = '16px';
+      const firstChild = container.firstChild;
+      container.insertBefore(el, firstChild);
+      setTimeout(() => el.remove(), 5000);
+    }
+
+    function renderStars(rating) {
+      const full = Math.floor(rating);
+      const half = rating % 1 >= 0.5 ? 1 : 0;
+      let html = '';
+      for (let i = 0; i < full; i++) html += '<i class="fas fa-star"></i>';
+      if (half) html += '<i class="fas fa-star-half-alt"></i>';
+      const empty = 5 - full - half;
+      for (let i = 0; i < empty; i++) html += '<i class="far fa-star"></i>';
+      return html;
+    }
+
+    // ================================================================
+    // 5. DATABASE OPERATIONS (using the DB wrapper)
+    // ================================================================
+    // We'll wrap the DB methods for cleaner code
+
+    async function getAll(store) {
+      return state.db.getAll(store);
+    }
+
+    async function pushData(store, data) {
+      const result = await state.db.push(store, data);
+      state.db.notifyChange(store);
+      return result;
+    }
+
+    async function updateData(store, id, updates) {
+      const item = await state.db.get(store, id);
+      if (!item) throw new Error('Item not found');
+      Object.assign(item, updates);
+      await state.db.put(store, item);
+      state.db.notifyChange(store);
+      return item;
+    }
+
+    // ----- AUTH -----
+    async function registerUser(username, email, password, role, displayName, bio = '', skills = '', hourlyRate = 0) {
+      const users = await getAll('users');
+      if (users.find(u => u.email === email)) throw new Error('Email already registered.');
+      if (users.find(u => u.username === username)) throw new Error('Username already taken.');
+
+      const user = {
+        username,
+        email,
+        password,
+        role,
+        displayName: displayName || username,
+        avatar: '',
+        bio,
+        skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+        hourlyRate: Number(hourlyRate) || 0,
+        createdAt: Date.now(),
+      };
+      const result = await pushData('users', user);
+      const createdUser = { id: result.id, ...user };
+
+      if (role === 'seller') {
+        const seller = {
+          userId: createdUser.id,
+          displayName: createdUser.displayName,
+          bio: createdUser.bio,
+          skills: createdUser.skills,
+          hourlyRate: createdUser.hourlyRate,
+          rating: 0,
+          totalReviews: 0,
+          avatar: '',
+          createdAt: Date.now(),
+        };
+        await pushData('sellers', seller);
+      }
+      return createdUser;
+    }
+
+    async function loginUser(email, password) {
+      const users = await getAll('users');
+      const user = users.find(u => u.email === email && u.password === password);
+      if (!user) throw new Error('Invalid email or password.');
+      return user;
+    }
+
+    // ----- SELLERS -----
+    async function getSellers() {
+      return state.sellers;
+    }
+
+    async function getSellerByUserId(userId) {
+      return state.sellers.find(s => s.userId === userId);
+    }
+
+    // ----- ORDERS -----
+    async function createOrder(buyerId, sellerId, title, description, price) {
+      const order = {
+        buyerId,
+        sellerId,
+        title,
+        description,
+        price: Number(price),
+        status: 'pending',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      const result = await pushData('orders', order);
+      return { id: result.id, ...order };
+    }
+
+    async function getOrdersByUser(userId) {
+      return state.orders.filter(o => o.buyerId === userId || o.sellerId === userId);
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) throw new Error('Order not found.');
+      order.status = status;
+      order.updatedAt = Date.now();
+      await updateData('orders', orderId, { status, updatedAt: order.updatedAt });
+      return order;
+    }
+
+    // ----- RATINGS -----
+    async function createRating(orderId, buyerId, sellerId, rating, review) {
+      const existing = state.ratings.filter(r => r.orderId === orderId);
+      if (existing.length > 0) throw new Error('This order has already been rated.');
+
+      const ratingObj = {
+        orderId,
+        buyerId,
+        sellerId,
+        rating: Number(rating),
+        review: review || '',
+        createdAt: Date.now(),
+      };
+      const result = await pushData('ratings', ratingObj);
+
+      const allRatings = state.ratings.filter(r => r.sellerId === sellerId);
+      const total = allRatings.reduce((sum, r) => sum + r.rating, 0);
+      const avg = total / allRatings.length;
+      const seller = state.sellers.find(s => s.userId === sellerId);
+      if (seller) {
+        const updatedSeller = { ...seller, rating: Math.round(avg * 10) / 10, totalReviews: allRatings.length };
+        await updateData('sellers', seller.id, { rating: updatedSeller.rating, totalReviews: updatedSeller.totalReviews });
+      }
+      return { id: result.id, ...ratingObj };
+    }
+
+    async function getRatingsForSeller(sellerId) {
+      return state.ratings.filter(r => r.sellerId === sellerId);
+    }
+
+    // ----- MESSAGES -----
+    async function sendMessage(senderId, receiverId, orderId, message) {
+      const msg = {
+        senderId,
+        receiverId,
+        orderId,
+        message: message.trim(),
+        timestamp: Date.now(),
+        read: false,
+      };
+      const result = await pushData('messages', msg);
+      return { id: result.id, ...msg };
+    }
+
+    async function getMessagesForOrder(orderId) {
+      return state.messages.filter(m => m.orderId === orderId);
+    }
+
+    async function getConversations(userId) {
+      const all = state.messages;
+      const convos = {};
+      all.forEach(m => {
+        if (m.senderId === userId || m.receiverId === userId) {
+          const partnerId = m.senderId === userId ? m.receiverId : m.senderId;
+          const key = partnerId + '|' + m.orderId;
+          if (!convos[key] || m.timestamp > convos[key].timestamp) {
+            convos[key] = { partnerId, orderId: m.orderId, timestamp: m.timestamp, message: m.message };
+          }
+        }
+      });
+      return Object.values(convos).sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    // ----- PAYMENTS -----
+    async function processPayment(orderId, buyerId, sellerId, amount, method = 'credit_card') {
+      const payment = {
+        orderId,
+        buyerId,
+        sellerId,
+        amount: Number(amount),
+        status: 'completed',
+        paymentMethod: method,
+        createdAt: Date.now(),
+      };
+      await pushData('payments', payment);
+      await updateOrderStatus(orderId, 'completed');
+      return payment;
+    }
+
+    // ================================================================
+    // 6. UI RENDER FUNCTIONS
+    // ================================================================
+
+    function renderNav() {
+      const user = state.currentUser;
+      const navUser = document.getElementById('navUser');
+
+      if (user) {
+        navUser.innerHTML = `
+          <span class="username">${user.displayName || user.username}</span>
+          <span class="role-badge ${user.role}">${user.role}</span>
+          <button class="btn btn-sm btn-danger" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+      } else {
+        navUser.innerHTML = `
+          <span class="username">Guest</span>
+          <span class="role-badge">Guest</span>
+          <button class="btn btn-sm btn-primary" id="authBtn">Login</button>
+        `;
+        document.getElementById('authBtn').addEventListener('click', () => openAuthModal());
+      }
+
+      document.querySelectorAll('[data-page]').forEach(link => {
+        const page = link.dataset.page;
+        if (page === 'home' || page === 'sellers') {
+          link.style.display = 'inline';
+        } else {
+          link.style.display = user ? 'inline' : 'none';
+        }
+      });
+
+      document.querySelectorAll('[data-page]').forEach(el => el.classList.remove('active'));
+      const active = document.querySelector(`[data-page="${state.currentPage}"]`);
+      if (active) active.classList.add('active');
+    }
+
+    function renderPage(page) {
+      document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.remove('hidden');
+
+      const hero = document.getElementById('heroSection');
+      if (page === 'home' && !state.currentUser) {
+        hero.style.display = 'block';
+      } else {
+        hero.style.display = 'none';
+      }
+
+      state.currentPage = page;
+      renderNav();
+
+      switch (page) {
+        case 'home':
+          renderHome();
+          break;
+        case 'sellers':
+          renderSellers();
+          break;
+        case 'dashboard':
+          renderDashboard();
+          break;
+        case 'orders':
+          renderOrders('all');
+          break;
+        case 'chat':
+          renderChat();
+          break;
+      }
+    }
+
+    // ---- HOME ----
+    async function renderHome() {
+      const container = document.getElementById('featuredSellers');
+      const sellers = state.sellers;
+      const users = state.users;
+
+      const featured = sellers.slice(0, 6);
+      if (featured.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-users"></i><p>No sellers yet. Be the first!</p></div>`;
+        return;
+      }
+
+      container.innerHTML = featured.map(s => {
+        const user = users.find(u => u.id === s.userId);
+        return `
+          <div class="seller-card">
+            <div class="avatar-lg">${getInitials(s.displayName)}</div>
+            <h4>${s.displayName}</h4>
+            <div class="skill-tags">${(s.skills || []).map(sk => `<span>${sk}</span>`).join('')}</div>
+            <div class="rating">${renderStars(s.rating || 0)} ${s.rating || 0}</div>
+            <div class="price">$${s.hourlyRate || 0}/hr</div>
+            <button class="btn btn-sm btn-primary view-seller-btn" data-userid="${s.userId}">View Profile</button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.view-seller-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openSellerProfileModal(btn.dataset.userid);
+        });
+      });
+    }
+
+    // ---- SELLERS ----
+    async function renderSellers() {
+      const container = document.getElementById('sellersGrid');
+      const sellers = state.sellers;
+      const users = state.users;
+
+      if (sellers.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-users"></i><p>No sellers registered yet.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = sellers.map(s => {
+        const user = users.find(u => u.id === s.userId);
+        return `
+          <div class="seller-card">
+            <div class="avatar-lg">${getInitials(s.displayName)}</div>
+            <h4>${s.displayName}</h4>
+            <p style="font-size:13px;color:var(--text-secondary);">${s.bio || 'No bio yet.'}</p>
+            <div class="skill-tags">${(s.skills || []).map(sk => `<span>${sk}</span>`).join('')}</div>
+            <div class="rating">${renderStars(s.rating || 0)} ${s.rating || 0} (${s.totalReviews || 0})</div>
+            <div class="price">$${s.hourlyRate || 0}/hr</div>
+            <button class="btn btn-sm btn-primary view-seller-btn" data-userid="${s.userId}">View Profile</button>
+            ${state.currentUser && state.currentUser.role === 'buyer' ? `<button class="btn btn-sm btn-success hire-btn" data-userid="${s.userId}"><i class="fas fa-handshake"></i> Hire</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.view-seller-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openSellerProfileModal(btn.dataset.userid);
+        });
+      });
+
+      container.querySelectorAll('.hire-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openHireModal(btn.dataset.userid);
+        });
+      });
+    }
+
+    // ---- DASHBOARD ----
+    async function renderDashboard() {
+      if (!state.currentUser) return;
+      const user = state.currentUser;
+      const orders = state.orders.filter(o => o.buyerId === user.id || o.sellerId === user.id);
+
+      document.getElementById('statOrders').textContent = orders.length;
+
+      let avgRating = 0;
+      if (user.role === 'seller') {
+        const ratings = state.ratings.filter(r => r.sellerId === user.id);
+        if (ratings.length) {
+          avgRating = ratings.reduce((s, r) => s + r.rating, 0) / ratings.length;
+        }
+      } else {
+        const myRatings = state.ratings.filter(r => r.buyerId === user.id);
+        if (myRatings.length) {
+          avgRating = myRatings.reduce((s, r) => s + r.rating, 0) / myRatings.length;
+        }
+      }
+      document.getElementById('statRating').textContent = avgRating ? avgRating.toFixed(1) : '0.0';
+
+      const container = document.getElementById('dashboardOrders');
+      const recent = orders.slice(-5).reverse();
+      if (recent.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-shopping-bag"></i><p>No orders yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = recent.map(o => `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-title">${o.title}</div>
+              <div class="order-meta">$${o.price} · ${formatDate(o.createdAt)}</div>
+            </div>
+            <span class="order-status status-${o.status}">${o.status}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---- ORDERS ----
+    async function renderOrders(filter = 'all') {
+      if (!state.currentUser) return;
+      const user = state.currentUser;
+      const allOrders = state.orders.filter(o => o.buyerId === user.id || o.sellerId === user.id);
+      const filtered = filter === 'all' ? allOrders : allOrders.filter(o => o.status === filter);
+
+      const container = document.getElementById('ordersList');
+      if (filtered.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-inbox"></i><p>No orders ${filter !== 'all' ? 'with status "' + filter + '"' : ''}.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.sort((a, b) => b.createdAt - a.createdAt).map(o => {
+        const partnerId = o.buyerId === user.id ? o.sellerId : o.buyerId;
+        const partner = state.users.find(u => u.id === partnerId);
+        const partnerName = partner ? partner.displayName || partner.username : 'Unknown';
+        const role = o.buyerId === user.id ? 'Seller' : 'Buyer';
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <div>
+                <div class="order-title">${o.title}</div>
+                <div class="order-meta">${role}: ${partnerName} · $${o.price} · ${formatDate(o.createdAt)}</div>
+              </div>
+              <span class="order-status status-${o.status}">${o.status}</span>
+            </div>
+            <div class="order-footer">
+              <span style="font-size:13px;color:var(--text-secondary);">${o.description || 'No description.'}</span>
+              <div class="actions">
+                ${o.status === 'pending' && o.buyerId === user.id ? `<button class="btn btn-sm btn-success pay-btn" data-orderid="${o.id}" data-price="${o.price}" data-sellerid="${o.sellerId}"><i class="fas fa-credit-card"></i> Pay</button>` : ''}
+                ${o.status === 'pending' && o.sellerId === user.id ? `<button class="btn btn-sm btn-warning accept-btn" data-orderid="${o.id}"><i class="fas fa-check"></i> Accept</button>` : ''}
+                ${o.status === 'in-progress' && o.sellerId === user.id ? `<button class="btn btn-sm btn-success complete-btn" data-orderid="${o.id}"><i class="fas fa-check-circle"></i> Complete</button>` : ''}
+                ${o.status === 'completed' && o.buyerId === user.id ? `<button class="btn btn-sm btn-warning rate-btn" data-orderid="${o.id}" data-sellerid="${o.sellerId}"><i class="fas fa-star"></i> Rate</button>` : ''}
+                <button class="btn btn-sm btn-ghost chat-order-btn" data-orderid="${o.id}" data-partnerid="${partnerId}"><i class="fas fa-comment"></i> Chat</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach event listeners to dynamic buttons
+      container.querySelectorAll('.pay-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPaymentModal(btn.dataset.orderid, btn.dataset.price, btn.dataset.sellerid);
+        });
+      });
+
+      container.querySelectorAll('.accept-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await updateOrderStatus(btn.dataset.orderid, 'in-progress');
+          showAlert('Order accepted!', 'success');
+          // re-render will happen via listener
+        });
+      });
+
+      container.querySelectorAll('.complete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await updateOrderStatus(btn.dataset.orderid, 'completed');
+          showAlert('Order marked as complete!', 'success');
+        });
+      });
+
+      container.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openRatingModal(btn.dataset.orderid, btn.dataset.sellerid);
+        });
+      });
+
+      container.querySelectorAll('.chat-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chatPartnerId = btn.dataset.partnerid;
+          state.chatOrderId = btn.dataset.orderid;
+          renderPage('chat');
+        });
+      });
+    }
+
+    // ---- CHAT ----
+    async function renderChat() {
+      if (!state.currentUser) return;
+      const user = state.currentUser;
+      const convos = await getConversations(user.id);
+      const users = state.users;
+
+      const container = document.getElementById('chatConversations');
+      if (convos.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-comments"></i><p>No conversations yet.</p></div>`;
+      } else {
+        container.innerHTML = convos.map(c => {
+          const partner = users.find(u => u.id === c.partnerId);
+          const name = partner ? partner.displayName || partner.username : 'Unknown';
+          return `
+            <div class="order-card chat-convo" data-partnerid="${c.partnerId}" data-orderid="${c.orderId}">
+              <div class="flex-between">
+                <div>
+                  <strong>${name}</strong>
+                  <div style="font-size:12px;color:var(--text-secondary);">${c.message || 'No messages'}</div>
+                </div>
+                <span style="font-size:11px;color:var(--text-muted);">${formatTime(c.timestamp)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.chat-convo').forEach(el => {
+          el.addEventListener('click', () => {
+            state.chatPartnerId = el.dataset.partnerid;
+            state.chatOrderId = el.dataset.orderid;
+            loadChatMessages();
+          });
+        });
+      }
+
+      if (state.chatPartnerId && state.chatOrderId) {
+        loadChatMessages();
+      } else {
+        document.getElementById('chatPartnerName').textContent = 'Select a conversation';
+        document.getElementById('chatMessages').innerHTML =
+          `<div class="empty-state"><i class="fas fa-comment-dots"></i><p>Select a conversation to start chatting</p></div>`;
+        document.getElementById('chatInput').disabled = true;
+        document.getElementById('chatSendBtn').disabled = true;
+      }
+    }
+
+    async function loadChatMessages() {
+      if (!state.currentUser || !state.chatOrderId) return;
+      const user = state.currentUser;
+      const partnerId = state.chatPartnerId;
+      const orderId = state.chatOrderId;
+      const partner = state.users.find(u => u.id === partnerId);
+      document.getElementById('chatPartnerName').textContent =
+        `Chat with ${partner ? partner.displayName || partner.username : 'Unknown'}`;
+
+      const messages = state.messages.filter(m => m.orderId === orderId);
+      const container = document.getElementById('chatMessages');
+      if (messages.length === 0) {
+        container.innerHTML =
+          `<div class="empty-state"><i class="fas fa-comment-dots"></i><p>No messages yet. Say hello!</p></div>`;
+      } else {
+        container.innerHTML = messages.sort((a, b) => a.timestamp - b.timestamp).map(m => {
+          const sent = m.senderId === user.id;
+          return `
+            <div class="chat-msg ${sent ? 'sent' : 'received'}">
+              ${m.message}
+              <span class="msg-time">${formatTime(m.timestamp)}</span>
+            </div>
+          `;
+        }).join('');
+        container.scrollTop = container.scrollHeight;
+      }
+
+      document.getElementById('chatInput').disabled = false;
+      document.getElementById('chatSendBtn').disabled = false;
+      document.getElementById('chatInput').focus();
+
+      const sendBtn = document.getElementById('chatSendBtn');
+      const input = document.getElementById('chatInput');
+      const newSendBtn = sendBtn.cloneNode(true);
+      sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
+      const newInput = input.cloneNode(true);
+      input.parentNode.replaceChild(newInput, input);
+
+      newSendBtn.addEventListener('click', () => handleSendMessage());
+      newInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSendMessage();
+      });
+    }
+
+    async function handleSendMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg || !state.currentUser || !state.chatPartnerId || !state.chatOrderId) return;
+      await sendMessage(state.currentUser.id, state.chatPartnerId, state.chatOrderId, msg);
+      input.value = '';
+    }
+
+    // ================================================================
+    // 7. MODALS
+    // ================================================================
+
+    function openModal(html) {
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    // ---- Auth Modal ----
+    function openAuthModal() {
+      openModal(`
+        <h2><i class="fas fa-user-circle"></i> Login / Register</h2>
+        <div id="authForm">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="authEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="authPassword" placeholder="••••••••" />
+          </div>
+          <div id="registerFields" class="hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="authUsername" placeholder="username" />
+              </div>
+              <div class="form-group">
+                <label>Display Name</label>
+                <input type="text" id="authDisplayName" placeholder="Your name" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="authRole">
+                <option value="buyer">Buyer</option>
+                <option value="seller">Seller</option>
+              </select>
+            </div>
+            <div id="sellerFields" class="hidden">
+              <div class="form-group">
+                <label>Bio</label>
+                <textarea id="authBio" placeholder="Tell us about yourself..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Skills (comma separated)</label>
+                <input type="text" id="authSkills" placeholder="Web Dev, Design, Writing" />
+              </div>
+              <div class="form-group">
+                <label>Hourly Rate ($)</label>
+                <input type="number" id="authRate" placeholder="25" />
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="authSubmitBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+          <div class="auth-toggle-link">
+            <span id="authToggleText">New user?</span> <a id="authToggle">Register</a>
+          </div>
+        </div>
+      `);
+
+      let isLogin = true;
+
+      const roleSelect = document.getElementById('authRole');
+      const sellerFields = document.getElementById('sellerFields');
+      const registerFields = document.getElementById('registerFields');
+
+      roleSelect.addEventListener('change', function() {
+        sellerFields.classList.toggle('hidden', this.value !== 'seller');
+      });
+
+      document.getElementById('authToggle').addEventListener('click', (e) => {
+        e.preventDefault();
+        isLogin = !isLogin;
+        const btn = document.getElementById('authSubmitBtn');
+        const toggle = document.getElementById('authToggle');
+        const toggleText = document.getElementById('authToggleText');
+
+        if (isLogin) {
+          btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+          toggle.textContent = 'Register';
+          toggleText.textContent = 'New user?';
+          registerFields.classList.add('hidden');
+          roleSelect.disabled = true;
+          sellerFields.classList.add('hidden');
+        } else {
+          btn.innerHTML = '<i class="fas fa-user-plus"></i> Register';
+          toggle.textContent = 'Login';
+          toggleText.textContent = 'Already have an account?';
+          registerFields.classList.remove('hidden');
+          roleSelect.disabled = false;
+          if (roleSelect.value === 'seller') {
+            sellerFields.classList.remove('hidden');
+          }
+        }
+      });
+
+      // Start with login mode
+      roleSelect.disabled = true;
+      registerFields.classList.add('hidden');
+      sellerFields.classList.add('hidden');
+
+      document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value.trim();
+        const username = document.getElementById('authUsername')?.value.trim() || '';
+        const displayName = document.getElementById('authDisplayName')?.value.trim() || '';
+        const role = document.getElementById('authRole').value;
+        const bio = document.getElementById('authBio')?.value.trim() || '';
+        const skills = document.getElementById('authSkills')?.value.trim() || '';
+        const rate = document.getElementById('authRate')?.value.trim() || '0';
+
+        if (!email || !password) {
+          showAlert('Email and password are required.', 'danger');
+          return;
+        }
+
+        try {
+          if (isLogin) {
+            const user = await loginUser(email, password);
+            state.currentUser = user;
+            closeModal();
+            showAlert(`Welcome back, ${user.displayName || user.username}!`, 'success');
+            renderPage('home');
+          } else {
+            if (!username || !displayName) {
+              showAlert('Username and display name are required.', 'danger');
+              return;
+            }
+            const user = await registerUser(username, email, password, role, displayName, bio, skills, rate);
+            state.currentUser = user;
+            closeModal();
+            showAlert(`Welcome, ${user.displayName || user.username}! You are now a ${role}.`, 'success');
+            renderPage('home');
+          }
+        } catch (err) {
+          showAlert(err.message, 'danger');
+        }
+      });
+    }
+
+    // ---- Seller Profile Modal ----
+    async function openSellerProfileModal(userId) {
+      const user = state.users.find(u => u.id === userId);
+      if (!user) { showAlert('User not found.', 'danger'); return; }
+      const seller = state.sellers.find(s => s.userId === userId);
+      if (!seller) { showAlert('Seller profile not found.', 'danger'); return; }
+      const ratings = state.ratings.filter(r => r.sellerId === userId);
+
+      openModal(`
+        <h2><i class="fas fa-user-tie"></i> ${seller.displayName}</h2>
+        <div style="text-align:center;margin:12px 0;">
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;margin:0 auto;">${getInitials(seller.displayName)}</div>
+        </div>
+        <p><strong>Bio:</strong> ${seller.bio || 'No bio yet.'}</p>
+        <p><strong>Skills:</strong> ${(seller.skills || []).map(s => `<span class="badge">${s}</span>`).join(' ') || 'None'}</p>
+        <p><strong>Hourly Rate:</strong> $${seller.hourlyRate || 0}/hr</p>
+        <p><strong>Rating:</strong> ${renderStars(seller.rating || 0)} ${seller.rating || 0} (${seller.totalReviews || 0} reviews)</p>
+        <hr style="border-color:var(--border-subtle);margin:16px 0;" />
+        <h4>Reviews</h4>
+        ${ratings.length === 0 ? '<p class="text-muted">No reviews yet.</p>' : ratings.map(r => `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+            <div>${renderStars(r.rating)}</div>
+            <p style="font-size:13px;color:var(--text-secondary);">${r.review || 'No comment.'}</p>
+          </div>
+        `).join('')}
+        ${state.currentUser && state.currentUser.role === 'buyer' ? `<button class="btn btn-success btn-block mt-16 hire-modal-btn" data-userid="${userId}"><i class="fas fa-handshake"></i> Hire this Seller</button>` : ''}
+      `);
+
+      const hireBtn = document.querySelector('.hire-modal-btn');
+      if (hireBtn) {
+        hireBtn.addEventListener('click', () => {
+          closeModal();
+          openHireModal(userId);
+        });
+      }
+    }
+
+    // ---- Hire Modal ----
+    function openHireModal(sellerId) {
+      if (!state.currentUser || state.currentUser.role !== 'buyer') {
+        showAlert('You need to be a buyer to hire.', 'danger');
+        return;
+      }
+      openModal(`
+        <h2><i class="fas fa-handshake"></i> Hire Freelancer</h2>
+        <p style="color:var(--text-secondary);">Create a new order for this seller.</p>
+        <div class="form-group">
+          <label>Project Title</label>
+          <input type="text" id="hireTitle" placeholder="e.g. Build my website" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="hireDesc" placeholder="Describe your project in detail..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Budget ($)</label>
+          <input type="number" id="hirePrice" placeholder="100" />
+        </div>
+        <button class="btn btn-primary btn-block" id="hireSubmitBtn"><i class="fas fa-check"></i> Create Order</button>
+      `);
+
+      document.getElementById('hireSubmitBtn').addEventListener('click', async () => {
+        const title = document.getElementById('hireTitle').value.trim();
+        const desc = document.getElementById('hireDesc').value.trim();
+        const price = document.getElementById('hirePrice').value.trim();
+        if (!title || !price) {
+          showAlert('Title and price are required.', 'danger');
+          return;
+        }
+        try {
+          await createOrder(state.currentUser.id, sellerId, title, desc, price);
+          closeModal();
+          showAlert(`Order "${title}" created successfully!`, 'success');
+        } catch (err) {
+          showAlert(err.message, 'danger');
+        }
+      });
+    }
+
+    // ---- Payment Modal ----
+    function openPaymentModal(orderId, price, sellerId) {
+      openModal(`
+        <h2><i class="fas fa-credit-card"></i> Complete Payment</h2>
+        <p style="color:var(--text-secondary);">Order total: <strong style="color:var(--text-primary);">$${price}</strong></p>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="payMethod">
+            <option value="credit_card">Credit Card</option>
+            <option value="paypal">PayPal</option>
+            <option value="crypto">Cryptocurrency</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Card Number (demo)</label>
+          <input type="text" placeholder="4111 1111 1111 1111" value="4111 1111 1111 1111" />
+        </div>
+        <button class="btn btn-success btn-block" id="paySubmitBtn"><i class="fas fa-lock"></i> Pay $${price}</button>
+      `);
+
+      document.getElementById('paySubmitBtn').addEventListener('click', async () => {
+        try {
+          const method = document.getElementById('payMethod').value;
+          await processPayment(orderId, state.currentUser.id, sellerId, price, method);
+          closeModal();
+          showAlert('Payment successful! Order completed.', 'success');
+        } catch (err) {
+          showAlert(err.message, 'danger');
+        }
+      });
+    }
+
+    // ---- Rating Modal ----
+    function openRatingModal(orderId, sellerId) {
+      openModal(`
+        <h2><i class="fas fa-star"></i> Rate Seller</h2>
+        <p style="color:var(--text-secondary);">Share your experience with this freelancer.</p>
+        <div class="form-group">
+          <label>Rating</label>
+          <select id="ratingSelect">
+            <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+            <option value="4">⭐⭐⭐⭐ - Good</option>
+            <option value="3">⭐⭐⭐ - Average</option>
+            <option value="2">⭐⭐ - Poor</option>
+            <option value="1">⭐ - Terrible</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Review</label>
+          <textarea id="ratingReview" placeholder="Write your feedback..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" id="ratingSubmitBtn"><i class="fas fa-check"></i> Submit Rating</button>
+      `);
+
+      document.getElementById('ratingSubmitBtn').addEventListener('click', async () => {
+        const rating = Number(document.getElementById('ratingSelect').value);
+        const review = document.getElementById('ratingReview').value.trim();
+        try {
+          await createRating(orderId, state.currentUser.id, sellerId, rating, review);
+          closeModal();
+          showAlert('Thank you for your rating!', 'success');
+        } catch (err) {
+          showAlert(err.message, 'danger');
+        }
+      });
+    }
+
+    // ---- Hire Modal with Seller Selection ----
+    async function openHireModalSelector() {
+      const sellers = state.sellers;
+      const users = state.users;
+      if (sellers.length === 0) {
+        showAlert('No sellers available. Please try again later.', 'danger');
+        return;
+      }
+      openModal(`
+        <h2><i class="fas fa-user-tie"></i> Select a Seller</h2>
+        <p style="color:var(--text-secondary);">Choose a freelancer to work with.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;">
+          ${sellers.map(s => {
+            const u = users.find(usr => usr.id === s.userId);
+            return `
+              <div class="seller-card" style="cursor:pointer;text-align:left;" data-userid="${s.userId}">
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <div class="avatar-sm" style="width:48px;height:48px;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getInitials(s.displayName)}</div>
+                  <div>
+                    <strong>${s.displayName}</strong>
+                    <div style="font-size:13px;color:var(--text-secondary);">${(s.skills || []).slice(0,3).join(', ')} · $${s.hourlyRate || 0}/hr</div>
+                    <div style="font-size:12px;">${renderStars(s.rating || 0)} ${s.rating || 0}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+
+      document.querySelectorAll('.seller-card[data-userid]').forEach(el => {
+        el.addEventListener('click', () => {
+          const userId = el.dataset.userid;
+          closeModal();
+          openHireModal(userId);
+        });
+      });
+    }
+
+    // ================================================================
+    // 8. LOGOUT
+    // ================================================================
+    function logout() {
+      state.currentUser = null;
+      state.chatPartnerId = null;
+      state.chatOrderId = null;
+      localStorage.removeItem('skillbridgeUser');
+      showAlert('Logged out successfully.', 'info');
+      renderPage('home');
+    }
+
+    // ================================================================
+    // 9. INIT
+    // ================================================================
+    async function init() {
+      // Initialize database
+      const db = new DB();
+      await db.init();
+      state.db = db;
+
+      // Set up listeners for each store
+      db.listen('users', (data) => {
+        state.users = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+      db.listen('sellers', (data) => {
+        state.sellers = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+      db.listen('orders', (data) => {
+        state.orders = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+      db.listen('ratings', (data) => {
+        state.ratings = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+      db.listen('messages', (data) => {
+        state.messages = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+      db.listen('payments', (data) => {
+        state.payments = data || [];
+        if (state.currentPage) renderPage(state.currentPage);
+      });
+
+      // Restore session
+      const saved = localStorage.getItem('skillbridgeUser');
+      if (saved) {
+        try {
+          const user = JSON.parse(saved);
+          const users = await getAll('users');
+          const fresh = users.find(u => u.id === user.id);
+          if (fresh) {
+            state.currentUser = fresh;
+          } else {
+            localStorage.removeItem('skillbridgeUser');
+          }
+        } catch (e) {
+          localStorage.removeItem('skillbridgeUser');
+        }
+      }
+
+      // ---- NAVIGATION ----
+      document.querySelectorAll('[data-page]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const page = link.dataset.page;
+          if (!state.currentUser && page !== 'home' && page !== 'sellers') {
+            showAlert('Please login to access this page.', 'danger');
+            openAuthModal();
+            return;
+          }
+          renderPage(page);
+        });
+      });
+
+      document.getElementById('logoLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        renderPage('home');
+      });
+
+      document.getElementById('heroLoginBtn').addEventListener('click', () => {
+        if (state.currentUser) {
+          renderPage('dashboard');
+        } else {
+          openAuthModal();
+        }
+      });
+      document.getElementById('heroExploreBtn').addEventListener('click', () => {
+        renderPage('sellers');
+      });
+
+      document.getElementById('createOrderBtnHome').addEventListener('click', () => {
+        if (!state.currentUser) { showAlert('Please login first.', 'danger');
+          openAuthModal(); return; }
+        if (state.currentUser.role !== 'buyer') { showAlert('Only buyers can create orders.', 'danger'); return; }
+        openHireModalSelector();
+      });
+
+      document.getElementById('createOrderBtn').addEventListener('click', () => {
+        if (!state.currentUser) { showAlert('Please login first.', 'danger');
+          openAuthModal(); return; }
+        if (state.currentUser.role !== 'buyer') { showAlert('Only buyers can create orders.', 'danger'); return; }
+        openHireModalSelector();
+      });
+
+      document.querySelectorAll('#orderTabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#orderTabs button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderOrders(btn.dataset.status);
+        });
+      });
+
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      // Save session
+      const origRender = renderPage;
+      renderPage = function(page) {
+        if (state.currentUser) {
+          localStorage.setItem('skillbridgeUser', JSON.stringify(state.currentUser));
+        } else {
+          localStorage.removeItem('skillbridgeUser');
+        }
+        origRender(page);
+      };
+
+      renderPage('home');
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
